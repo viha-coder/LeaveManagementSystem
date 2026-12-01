@@ -1,10 +1,8 @@
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using LeaveManagementSystem.Web.Data;
 using LeaveManagementSystem.Web.Models.LeaveTypes;
-using AutoMapper;
 using LeaveManagementSystem.Web.Services;
+using Microsoft.EntityFrameworkCore;
 
+[Authorize(Roles = Roles.Administrator)]
 public class LeaveTypesController(ILeaveTypeService leaveTypeService) : Controller
 {
     private const string NameExistsValidadeMessage = "A leave type with this name already exists.";
@@ -12,7 +10,7 @@ public class LeaveTypesController(ILeaveTypeService leaveTypeService) : Controll
 
 
     // GET: LEAVETYPES
-    public async Task<IActionResult> Index()    
+    public async Task<IActionResult> Index()
     {
         var viewData = await _leaveTypesService.GetAllLeaveTypesAsync();
         return View(viewData);
@@ -63,7 +61,7 @@ public class LeaveTypesController(ILeaveTypeService leaveTypeService) : Controll
         return View(leaveTypeCreate);
     }
 
-        // GET: LEAVETYPES/Edit/5
+    // GET: LEAVETYPES/Edit/5
     public async Task<IActionResult> Edit(int? id)
     {
         if (id == null)
@@ -79,7 +77,7 @@ public class LeaveTypesController(ILeaveTypeService leaveTypeService) : Controll
         }
 
         return View(leaveType);
-        }
+    }
 
     // POST: LEAVETYPES/Edit/5
     // To protect from overposting attacks, enable the specific properties you want to bind to.
