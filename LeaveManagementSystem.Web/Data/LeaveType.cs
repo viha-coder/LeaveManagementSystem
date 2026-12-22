@@ -1,15 +1,12 @@
-﻿using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-
-namespace LeaveManagementSystem.Web.Data
+﻿namespace LeaveManagementSystem.Web.Data
 {
-    public class LeaveType
+    public class LeaveType : BaseEntity
     {
-        public int Id { get; set; }
         [Column(TypeName = "nvarchar(150)")]
         public string Name { get; set; } = string.Empty;
 
         [Display(Name = "Number Of Days")]
         public int NumberOfDays { get; set; }
+        public List<LeaveAllocation> LeaveAllocations { get; set; } = [];
     }
 }

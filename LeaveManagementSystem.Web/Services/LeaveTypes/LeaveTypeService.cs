@@ -1,9 +1,4 @@
-﻿using AutoMapper;
-using LeaveManagementSystem.Web.Data;
-using LeaveManagementSystem.Web.Models.LeaveTypes;
-using Microsoft.EntityFrameworkCore;
-
-namespace LeaveManagementSystem.Web.Services;
+﻿namespace LeaveManagementSystem.Web.Services.LeaveTypes;
 
 public class LeaveTypeService(ApplicationDbContext _context, IMapper _mapper) : ILeaveTypeService
 {
@@ -37,6 +32,7 @@ public class LeaveTypeService(ApplicationDbContext _context, IMapper _mapper) : 
             await _context.SaveChangesAsync();
         }
     }
+
     public async Task Edit(LeaveTypeEditVM leaveTypeEdit)
     {
         var leaveType = _mapper.Map<LeaveType>(leaveTypeEdit);
@@ -50,7 +46,6 @@ public class LeaveTypeService(ApplicationDbContext _context, IMapper _mapper) : 
         _context.Add(leaveType);
         await _context.SaveChangesAsync();
     }
-
 
     public bool LeaveTypeExists(int? id)
     {
@@ -67,5 +62,11 @@ public class LeaveTypeService(ApplicationDbContext _context, IMapper _mapper) : 
     {
         var lowerCaseName = leaveTypeEdit.Name.ToLower();
         return await _context.LeaveTypes.AnyAsync(q => q.Name.ToLower().Equals(lowerCaseName) && q.Id != leaveTypeEdit.Id);
+    }
+
+    public async Task<bool> DaysExceedMaximum(int leaveTypeId, int days)
+    {
+        var leaveType = await _context.LeaveTypes.FindAsync(leaveTypeId);
+        return leaveType?.NumberOfDays < days;
     }
 }

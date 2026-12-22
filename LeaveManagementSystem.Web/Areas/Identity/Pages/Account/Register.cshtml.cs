@@ -1,6 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 
+using LeaveManagementSystem.Web.Services.LeaveAllocations;
 using Microsoft.EntityFrameworkCore;
 
 namespace LeaveManagementSystem.Web.Areas.Identity.Pages.Account;
@@ -9,6 +10,7 @@ public class RegisterModel : PageModel
 {
     private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly RoleManager<IdentityRole> _roleManager;
+    private readonly ILeaveAllocationService _leaveAllocationService;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IUserStore<ApplicationUser> _userStore;
     private readonly IUserEmailStore<ApplicationUser> _emailStore;
@@ -16,6 +18,7 @@ public class RegisterModel : PageModel
     private readonly IEmailSender _emailSender;
 
     public RegisterModel(
+        ILeaveAllocationService leaveAllocationService,
         UserManager<ApplicationUser> userManager,
         IUserStore<ApplicationUser> userStore,
         SignInManager<ApplicationUser> signInManager,
@@ -23,6 +26,7 @@ public class RegisterModel : PageModel
         ILogger<RegisterModel> logger,
         IEmailSender emailSender)
     {
+        this._leaveAllocationService = leaveAllocationService;
         _userManager = userManager;
         _userStore = userStore;
         _emailStore = GetEmailStore();
@@ -144,6 +148,11 @@ public class RegisterModel : PageModel
                 }
 
                 var userId = await _userManager.GetUserIdAsync(user);
+                var allocated =await _leaveAllocationService.AllocateLeave(userId);
+                if (!allocated)
+                {
+                    TempData["Warning Message"] = "Account Succesfully Created, but there is no period defined for the current year. Please contact the HR department.";
+                }
                 var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
                 code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
                 var callbackUrl = Url.Page(

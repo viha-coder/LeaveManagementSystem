@@ -1,6 +1,4 @@
-using LeaveManagementSystem.Web.Models.LeaveTypes;
-using LeaveManagementSystem.Web.Services;
-using Microsoft.EntityFrameworkCore;
+using LeaveManagementSystem.Web.Services.LeaveTypes;
 
 [Authorize(Roles = Roles.Administrator)]
 public class LeaveTypesController(ILeaveTypeService leaveTypeService) : Controller
